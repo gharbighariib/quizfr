@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigone – Jean Anouilh | Quiz</title>
+<style>
+/* ── FONT ──────────────────────────────────────────────── */
+@font-face {
+  font-family: 'Congenial';
+  src: url('Congenial.woff2') format('woff2'), url('Congenial.ttf') format('truetype');
+  font-weight: 400; font-style: normal;
+}
+@font-face {
+  font-family: 'Congenial';
+  src: url('Congenial-Bold.woff2') format('woff2'), url('Congenial-Bold.ttf') format('truetype');
+  font-weight: 700; font-style: normal;
+}
+
+/* ── VARIABLES ─────────────────────────────────────────── */
+:root {
+  --bg:         #faf7f2;
+  --surface:    #f3ede3;
+  --card:       #ffffff;
+  --border:     #e2d5c0;
+  --gold:       #b5763a;
+  --gold-soft:  #c98a4a;
+  --ivory:      #3a2a18;
+  --text:       #4a3828;
+  --muted:      #9a8878;
+  --correct:    #2e8f4a;
+  --wrong:      #c94040;
+  --correct-bg: #edf7f0;
+  --wrong-bg:   #fdf0f0;
+  --reveal-bg:  #fdf6ec;
+  --accent:     #d4944e;
+  --radius:     16px;
+  --shadow:     0 4px 24px rgba(120,80,30,.10);
+}
+
+/* ── RESET ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Congenial', 'Georgia', serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* ── AMBIENT BG ────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 15% 8%,  rgba(210,148,80,.12) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 40% at 85% 92%, rgba(180,120,60,.08)  0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,240,210,.18) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ── LAYOUT ────────────────────────────────────────────── */
+.app {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 780px;
+  padding: 0 1rem 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── HEADER ────────────────────────────────────────────── */
+header {
+  text-align: center;
+  padding: 2.2rem 1rem 1.8rem;
+  width: 100%;
+}
+.eyebrow {
+  font-size: .72rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: .5rem;
+}
+header h1 {
+  font-size: clamp(1.9rem, 5.5vw, 3.2rem);
+  font-weight: 700;
+  color: var(--gold);
+  text-shadow: 0 2px 16px rgba(181,118,58,.2);
+  line-height: 1.1;
+}
+header h1 em {
+  font-style: italic;
+  font-size: .6em;
+  color: var(--gold-soft);
+  display: block;
+  margin-top: .2rem;
+}
+
+/* ── TOP BAR (section tabs + score) ───────────────────── */
+.top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: 1rem 0 .6rem;
+  flex-wrap: wrap;
+}
+.tabs {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  padding: 4px;
+  gap: 4px;
+}
+.tab-btn {
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: .45rem 1.1rem;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.tab-btn.active {
+  background: var(--gold);
+  color: #fff;
+}
+.score-chip {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: .45rem 1rem;
+  white-space: nowrap;
+}
+
+/* ── PROGRESS ──────────────────────────────────────────── */
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1.2rem;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--gold), #d4944e);
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+  width: 0%;
+}
+
+/* ── CARD VIEWPORT ─────────────────────────────────────── */
+.card-viewport {
+  width: 100%;
+  position: relative;
+  min-height: 420px;
+}
+
+/* ── SLIDE ─────────────────────────────────────────────── */
+.slide {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  animation: slideIn .28s cubic-bezier(.4,0,.2,1);
+}
+.slide.active { display: flex; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes slideOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ── QUESTION CARD ─────────────────────────────────────── */
+.q-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 2rem 1.6rem;
+  box-shadow: var(--shadow);
+  width: 100%;
+}
+.q-card.state-correct { border-color: var(--correct); }
+.q-card.state-wrong   { border-color: var(--wrong); }
+.q-card.state-reveal  { border-color: var(--accent); }
+
+.q-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .9rem;
+}
+.q-badge {
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(181,118,58,.1);
+  border: 1px solid rgba(181,118,58,.3);
+  border-radius: 20px;
+  padding: .25rem .75rem;
+}
+.q-counter {
+  font-size: .75rem;
+  color: var(--muted);
+  letter-spacing: .05em;
+}
+
+.q-text {
+  font-size: clamp(1rem, 2.5vw, 1.18rem);
+  color: var(--ivory);
+  font-weight: 600;
+  line-height: 1.55;
+  margin-bottom: 1.4rem;
+}
+
+/* ── MCQ OPTIONS ───────────────────────────────────────── */
+.options { display: flex; flex-direction: column; gap: .55rem; }
+.opt-btn {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: .7rem 1.1rem;
+  cursor: pointer;
+  color: var(--text);
+  font-family: inherit;
+  font-size: .98rem;
+  text-align: left;
+  transition: background .15s, border-color .15s, transform .12s;
+  width: 100%;
+}
+.opt-btn:hover:not(:disabled) {
+  background: #ede3d5;
+  border-color: var(--gold);
+  transform: translateX(4px);
+}
+.opt-btn .letter {
+  min-width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #e8ddd0;
+  color: var(--gold);
+  font-weight: 700; font-size: .78rem;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s, color .15s;
+}
+.opt-btn.selected            { border-color: var(--gold);    background: #fdf3e7; }
+.opt-btn.selected .letter    { background: var(--gold);      color: #fff; }
+.opt-btn.correct             { border-color: var(--correct); background: var(--correct-bg); }
+.opt-btn.correct .letter     { background: var(--correct);   color: #fff; }
+.opt-btn.wrong               { border-color: var(--wrong);   background: var(--wrong-bg); }
+.opt-btn.wrong .letter       { background: var(--wrong);     color: #fff; }
+.opt-btn.reveal-correct      { border-color: var(--correct); background: var(--reveal-bg); }
+.opt-btn.reveal-correct .letter { background: var(--correct); color: #fff; }
+.opt-btn:disabled { cursor: default; transform: none !important; }
+
+/* ── TRUE/FALSE ────────────────────────────────────────── */
+.tf-row { display: flex; gap: .75rem; }
+.tf-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: .85rem 1rem;
+  cursor: pointer;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: background .15s, border-color .15s, transform .12s;
+}
+.tf-btn:hover:not(:disabled) {
+  background: #ede3d5;
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+.tf-btn.selected          { border-color: var(--gold);    background: #fdf3e7; color: var(--gold); }
+.tf-btn.correct           { border-color: var(--correct); background: var(--correct-bg); color: #1a6b32; }
+.tf-btn.wrong             { border-color: var(--wrong);   background: var(--wrong-bg);   color: #9b2c2c; }
+.tf-btn.reveal-correct    { border-color: var(--correct); background: var(--reveal-bg);  color: #1a6b32; }
+.tf-btn:disabled { cursor: default; transform: none !important; }
+
+/* ── FEEDBACK BANNER ───────────────────────────────────── */
+.feedback {
+  display: none;
+  margin-top: 1rem;
+  padding: .7rem 1rem;
+  border-radius: 9px;
+  font-size: .9rem;
+  line-height: 1.5;
+  align-items: flex-start;
+  gap: .5rem;
+}
+.feedback.show { display: flex; }
+.feedback.ok   { background: var(--correct-bg); color: #1a6b32; border: 1px solid #a8d5b5; }
+.feedback.err  { background: var(--wrong-bg);   color: #9b2c2c; border: 1px solid #f0b0b0; }
+.feedback.info { background: var(--reveal-bg);  color: #7a4f1a; border: 1px solid var(--accent); }
+.feedback-icon { font-size: 1.15em; flex-shrink: 0; margin-top: .05rem; }
+
+/* ── CARD ACTION BUTTONS ───────────────────────────────── */
+.card-actions {
+  display: flex;
+  gap: .65rem;
+  margin-top: 1.1rem;
+  flex-wrap: wrap;
+}
+.btn {
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: .6rem 1.2rem;
+  cursor: pointer;
+  letter-spacing: .04em;
+  transition: opacity .15s, transform .1s, box-shadow .15s;
+  display: flex; align-items: center; gap: .4rem;
+}
+.btn:hover  { opacity: .88; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(120,80,30,.18); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: .35; cursor: default; transform: none; box-shadow: none; }
+.btn-check  { background: var(--gold);     color: #fff; }
+.btn-reveal { background: transparent;     color: var(--gold); border: 2px solid var(--gold); }
+.btn-next   { background: var(--surface);  color: var(--text); border: 1.5px solid var(--border); margin-left: auto; }
+
+/* ── NAV BAR ───────────────────────────────────────────── */
+.nav-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: 1.3rem;
+}
+.nav-btn {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--ivory);
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, border-color .15s, transform .1s;
+  flex-shrink: 0;
+}
+.nav-btn:hover:not(:disabled) { background: #ede3d5; border-color: var(--gold); transform: scale(1.08); }
+.nav-btn:disabled { opacity: .3; cursor: default; }
+
+/* ── DOT STRIP ─────────────────────────────────────────── */
+.dot-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  flex: 1;
+  padding: 0 .25rem;
+}
+.dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: background .2s, transform .15s, width .2s;
+  flex-shrink: 0;
+}
+.dot.active    { background: var(--gold); transform: scale(1.35); }
+.dot.done-ok   { background: var(--correct); }
+.dot.done-err  { background: var(--wrong); }
+.dot.done-rev  { background: var(--accent); }
+
+/* ── SCORE MODAL ───────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(90,60,20,.45);
+  align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--card);
+  border: 1.5px solid var(--gold);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  max-width: 460px; width: 100%;
+  text-align: center;
+  box-shadow: 0 16px 60px rgba(120,80,30,.25);
+  animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(.85); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.modal-box h2 { font-size: 1.5rem; color: var(--gold); margin-bottom: .4rem; }
+.big-score {
+  font-size: 3.5rem; font-weight: 700;
+  color: var(--correct); line-height: 1;
+  margin: .6rem 0 .3rem;
+}
+.modal-msg { color: var(--text); font-size: 1rem; margin-bottom: 1.5rem; line-height: 1.55; }
+.btn-restart {
+  font-family: inherit;
+  font-size: 1rem; font-weight: 700;
+  background: var(--gold); color: #fff;
+  border: none; border-radius: 10px;
+  padding: .8rem 2rem; cursor: pointer;
+  transition: opacity .15s, transform .1s;
+}
+.btn-restart:hover { opacity: .88; transform: translateY(-1px); }
+
+/* ── FINISH CARD ───────────────────────────────────────── */
+.finish-card {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.finish-card.show { display: flex; }
+.finish-card h2 { font-size: 1.6rem; color: var(--gold); margin-bottom: .5rem; }
+.finish-card p  { color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; }
+.finish-score {
+  font-size: 3rem; font-weight: 700; color: var(--correct);
+  margin-bottom: .4rem; line-height: 1;
+}
+.finish-sub { font-size: .95rem; color: var(--muted); margin-bottom: 1.6rem; }
+
+/* ── RESPONSIVE ────────────────────────────────────────── */
+@media (max-width: 560px) {
+  .q-card { padding: 1.3rem 1.1rem 1.2rem; }
+  .tf-btn { font-size: .9rem; padding: .7rem .6rem; }
+  .card-actions { gap: .5rem; }
+  .btn { font-size: .82rem; padding: .55rem .9rem; }
+  .dot { width: 7px; height: 7px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <p class="eyebrow">Quiz de Littérature · Français</p>
+    <h1>Antigone <em>Jean Anouilh — 1944</em></h1>
+  </header>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-mcq" onclick="switchSection('mcq')">QCM (15)</button>
+      <button class="tab-btn"        id="tab-tf"  onclick="switchSection('tf')">Vrai / Faux (15)</button>
+    </div>
+    <div class="score-chip" id="score-chip">0 / 0</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+
+  <!-- CARD VIEWPORT -->
+  <div class="card-viewport" id="card-viewport"></div>
+
+  <!-- FINISH CARD -->
+  <div class="finish-card" id="finish-card">
+    <h2>Section terminée !</h2>
+    <div class="finish-score" id="finish-score">—</div>
+    <div class="finish-sub"   id="finish-sub"></div>
+    <p id="finish-msg"></p>
+    <button class="btn-restart" onclick="restartSection()">↺ Recommencer cette section</button>
+  </div>
+
+  <!-- NAV BAR -->
+  <div class="nav-bar" id="nav-bar">
+    <button class="nav-btn" id="nav-prev" onclick="go(-1)" title="Précédent">&#8592;</button>
+    <div class="dot-strip" id="dots"></div>
+    <button class="nav-btn" id="nav-next" onclick="go(+1)" title="Suivant">&#8594;</button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════════════════ */
+const MCQ = [
+  {
+    q: "Qui est l'auteur de cette version d'<em>Antigone</em> ?",
+    opts: ["Sophocle","Jean Anouilh","Jean-Paul Sartre","Albert Camus"],
+    ans: 1, tag: "Auteur & contexte"
+  },
+  {
+    q: "En quelle année Jean Anouilh a-t-il créé sa pièce <em>Antigone</em> ?",
+    opts: ["1938","1941","1944","1950"],
+    ans: 2, tag: "Contexte historique"
+  },
+  {
+    q: "Quel est le rôle du Prologue dans la pièce ?",
+    opts: [
+      "Il joue le rôle de Créon",
+      "Il présente les personnages et annonce l'issue tragique dès le début",
+      "Il raconte la guerre de Troie",
+      "Il condamne Antigone devant le public"
+    ],
+    ans: 1, tag: "Structure & narration"
+  },
+  {
+    q: "Pourquoi Antigone refuse-t-elle d'obéir au décret de Créon ?",
+    opts: [
+      "Par ambition politique",
+      "Pour venger sa mère Jocaste",
+      "Pour honorer son frère Polynice en l'enterrant",
+      "Parce qu'elle veut épouser Hémon en secret"
+    ],
+    ans: 2, tag: "Action principale"
+  },
+  {
+    q: "Comment Antigone meurt-elle dans la pièce d'Anouilh ?",
+    opts: [
+      "Elle est lapidée sur la place publique",
+      "Elle est empoisonnée par Créon",
+      "Elle se pend dans le caveau où elle est enfermée",
+      "Elle se jette du haut des remparts"
+    ],
+    ans: 2, tag: "Action principale"
+  },
+  {
+    q: "Quelle est la position de Créon face au destin d'Antigone ?",
+    opts: [
+      "Il veut la sauver et fait tout pour la convaincre de renoncer",
+      "Il se réjouit de la condamner",
+      "Il ignore totalement son existence",
+      "Il demande l'avis du peuple avant de décider"
+    ],
+    ans: 0, tag: "Personnages"
+  },
+  {
+    q: "Hémon est le fils de Créon. Quel est son lien avec Antigone ?",
+    opts: ["Il est son frère","Il est son fiancé","Il est son ennemi","Il est son garde"],
+    ans: 1, tag: "Personnages"
+  },
+  {
+    q: "Qu'arrive-t-il à Hémon à la fin de la pièce ?",
+    opts: [
+      "Il devient roi à la place de Créon",
+      "Il part en exil",
+      "Il se suicide auprès d'Antigone",
+      "Il se marie avec Ismène"
+    ],
+    ans: 2, tag: "Action principale"
+  },
+  {
+    q: "Ismène, la sœur d'Antigone, choisit de :",
+    opts: [
+      "Rejoindre Antigone dans sa rébellion dès le début",
+      "Obéir au décret de Créon et laisser Antigone agir seule",
+      "Trahir Antigone devant les gardes",
+      "Fuir la ville avant la fin de la pièce"
+    ],
+    ans: 1, tag: "Personnages"
+  },
+  {
+    q: "Quel anachronisme est présent dans la pièce pour rapprocher l'action du public moderne ?",
+    opts: [
+      "Les personnages utilisent des téléphones",
+      "Les gardes jouent aux cartes et parlent de leur salaire",
+      "Créon conduit une voiture",
+      "Antigone lit un journal quotidien"
+    ],
+    ans: 1, tag: "Anachronismes"
+  },
+  {
+    q: "Le registre dominant de la pièce d'Anouilh est :",
+    opts: [
+      "Comique et satirique",
+      "Épique et héroïque",
+      "Tragique avec des touches de familier et de quotidien",
+      "Lyrique et romantique"
+    ],
+    ans: 2, tag: "Langage & registres"
+  },
+  {
+    q: "Quelle figure de style caractérise la répétition dans « Je veux, je veux » ?",
+    opts: ["La métaphore","L'anaphore","L'hyperbole","La litote"],
+    ans: 1, tag: "Figures de style"
+  },
+  {
+    q: "Quelle est la principale différence concernant les motivations religieuses entre Sophocle et Anouilh ?",
+    opts: [
+      "Chez Anouilh, les dieux jouent un rôle encore plus central",
+      "Chez Anouilh, la dimension religieuse est secondaire ; Antigone agit par refus existentiel",
+      "Chez Sophocle, la religion n'a aucun rôle",
+      "Les deux pièces ont exactement les mêmes motivations religieuses"
+    ],
+    ans: 1, tag: "Sophocle vs Anouilh"
+  },
+  {
+    q: "Anouilh écrit sa pièce pendant la Seconde Guerre mondiale. Créon représente symboliquement :",
+    opts: [
+      "Le résistant qui lutte contre l'occupant",
+      "Le pouvoir en place qui impose l'ordre au détriment de la justice individuelle",
+      "Un philosophe détaché des affaires politiques",
+      "Le soldat allié qui libère la France"
+    ],
+    ans: 1, tag: "Contexte historique"
+  },
+  {
+    q: "À la fin de la pièce, qui reste seul à gouverner parmi les ruines affectives ?",
+    opts: ["Ismène","Le Prologue","Créon","Le Garde"],
+    ans: 2, tag: "Action principale"
+  }
+];
+
+const TF = [
+  { q: "Antigone d'Anouilh est une adaptation fidèle sans aucune modification de la pièce de Sophocle.", ans: false, tag: "Sophocle vs Anouilh" },
+  { q: "Polynice et Étéocle sont les deux frères d'Antigone.", ans: true, tag: "Personnages" },
+  {
+    q: "Créon interdit d'enterrer Étéocle parce qu'il le considère comme un traître.",
+    ans: false, tag: "Action principale",
+    explain: "C'est Polynice qui est interdit de sépulture ; Étéocle reçoit des funérailles honorables."
+  },
+  { q: "La nourrice d'Antigone est un personnage inventé par Anouilh, absent chez Sophocle.", ans: true, tag: "Sophocle vs Anouilh" },
+  { q: "Dans la pièce d'Anouilh, le dénouement final est dévoilé par le Prologue dès le début.", ans: true, tag: "Structure & narration" },
+  {
+    q: "Eurydice, la femme de Créon, survit à la fin de la pièce.",
+    ans: false, tag: "Personnages",
+    explain: "Eurydice se suicide après la mort de son fils Hémon."
+  },
+  {
+    q: "La langue d'Anouilh utilise un registre soutenu et poétique tout au long de la pièce, sans jamais descendre au langage familier.",
+    ans: false, tag: "Langage & registres",
+    explain: "Anouilh mélange le registre tragique avec un langage familier et moderne."
+  },
+  { q: "La tragédie chez Anouilh est définie comme une machine inévitable : une fois en marche, rien ne peut l'arrêter.", ans: true, tag: "Thèmes" },
+  { q: "Antigone accepte finalement de renoncer à sa rébellion pour sauver sa vie.", ans: false, tag: "Action principale" },
+  { q: "Les anachronismes comme les cigarettes sont présents dans la pièce pour ancrer l'action dans la modernité.", ans: true, tag: "Anachronismes" },
+  { q: "Dans la version de Sophocle, Antigone agit principalement par devoir envers les lois divines.", ans: true, tag: "Sophocle vs Anouilh" },
+  {
+    q: "Chez Anouilh, Antigone sait exactement pourquoi elle se bat et son motif est très clairement défini.",
+    ans: false, tag: "Thèmes",
+    explain: "Anouilh rend les motivations d'Antigone plus existentielles et floues — elle dit elle-même ne pas savoir exactement pourquoi."
+  },
+  {
+    q: "La comparaison est une figure de style qui associe deux éléments sans utiliser de mot comparatif.",
+    ans: false, tag: "Figures de style",
+    explain: "C'est la métaphore. La comparaison utilise un outil comparatif comme « comme » ou « tel »."
+  },
+  { q: "Le thème de la résistance individuelle face au pouvoir collectif est central dans la pièce d'Anouilh.", ans: true, tag: "Thèmes" },
+  {
+    q: "Anouilh présente Créon comme un personnage uniquement méchant et cruel, sans nuance.",
+    ans: false, tag: "Personnages",
+    explain: "Créon est présenté comme un homme d'État lucide, fatigué, qui agit par pragmatisme et non par cruauté."
+  }
+];
+
+/* ══════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════ */
+let section    = 'mcq';   // 'mcq' | 'tf'
+let current    = 0;       // index within current section
+let answered   = {};      // { 'mcq-0': {sel, state:'ok'|'err'|'rev'}, ... }
+
+function key(i) { return `${section}-${i}`; }
+function data()  { return section === 'mcq' ? MCQ : TF; }
+function total() { return data().length; }
+
+/* ══════════════════════════════════════════════════════════
+   SWITCH SECTION
+══════════════════════════════════════════════════════════ */
+function switchSection(s) {
+  section = s;
+  current = 0;
+  document.getElementById('tab-mcq').classList.toggle('active', s === 'mcq');
+  document.getElementById('tab-tf').classList.toggle('active',  s === 'tf');
+  document.getElementById('finish-card').classList.remove('show');
+  document.getElementById('card-viewport').style.display = '';
+  document.getElementById('nav-bar').style.display = '';
+  renderAll();
+}
+
+/* ══════════════════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════════════════ */
+function renderAll() {
+  renderCard();
+  renderDots();
+  updateProgress();
+  updateScoreChip();
+  updateNavBtns();
+}
+
+function renderCard() {
+  const vp   = document.getElementById('card-viewport');
+  const item = data()[current];
+  const k    = key(current);
+  const st   = answered[k] || {};
+
+  let inner = '';
+  if (section === 'mcq') {
+    const letters = ['A','B','C','D'];
+    const opts = item.opts.map((o, oi) => {
+      let cls = 'opt-btn';
+      const dis = st.state ? 'disabled' : '';
+      if (st.state === 'ok'  && oi === item.ans)      cls += ' correct';
+      else if (st.state === 'err' && oi === st.sel)   cls += ' wrong';
+      else if (st.state === 'err' && oi === item.ans) cls += ' correct';
+      else if (st.state === 'rev' && oi === item.ans) cls += ' reveal-correct';
+      else if (!st.state && oi === st.sel)             cls += ' selected';
+      return `<button class="${cls}" onclick="selectMCQ(${oi})" ${dis}>
+        <span class="letter">${letters[oi]}</span><span>${o}</span>
+      </button>`;
+    }).join('');
+
+    inner = `
+      <div class="q-meta">
+        <span class="q-badge">${item.tag}</span>
+        <span class="q-counter">Question ${current+1} / ${total()}</span>
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div class="options">${opts}</div>
+      ${feedbackHTML(k, item)}
+      ${actionBtnsHTML(k)}`;
+
+  } else {
+    const vCls = tfBtnClass(k, true,  item);
+    const fCls = tfBtnClass(k, false, item);
+    const dis  = st.state ? 'disabled' : '';
+    inner = `
+      <div class="q-meta">
+        <span class="q-badge">${item.tag}</span>
+        <span class="q-counter">Affirmation ${current+1} / ${total()}</span>
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div class="tf-row">
+        <button class="${vCls}" onclick="selectTF(true)"  ${dis}>✔ Vrai</button>
+        <button class="${fCls}" onclick="selectTF(false)" ${dis}>✘ Faux</button>
+      </div>
+      ${feedbackHTML(k, item)}
+      ${actionBtnsHTML(k)}`;
+  }
+
+  // Card border class
+  const st2 = (answered[k]||{}).state;
+  const borderCls = st2 === 'ok' ? 'state-correct' : st2 === 'err' ? 'state-wrong' : st2 === 'rev' ? 'state-reveal' : '';
+
+  vp.innerHTML = `<div class="slide active"><div class="q-card ${borderCls}">${inner}</div></div>`;
+}
+
+function tfBtnClass(k, val, item) {
+  const st = answered[k] || {};
+  let cls = 'tf-btn';
+  if (st.state === 'ok'  && st.sel === val)              cls += ' correct';
+  else if (st.state === 'err' && st.sel === val)         cls += ' wrong';
+  else if ((st.state === 'err' || st.state === 'rev') && item.ans === val) cls += (st.state === 'rev' ? ' reveal-correct' : ' correct');
+  else if (!st.state && st.sel === val)                  cls += ' selected';
+  return cls;
+}
+
+function feedbackHTML(k, item) {
+  const st = answered[k] || {};
+  if (!st.state) return '<div class="feedback" id="fb"></div>';
+  if (st.state === 'ok')  return `<div class="feedback show ok"><span class="feedback-icon">✔</span><span>Bonne réponse !</span></div>`;
+  if (st.state === 'err') {
+    const ans = section === 'mcq'
+      ? `La bonne réponse était : <strong>${['A','B','C','D'][item.ans]}. ${item.opts[item.ans]}</strong>`
+      : `C'était <strong>${item.ans ? 'Vrai' : 'Faux'}</strong>${item.explain ? ` — <em>${item.explain}</em>` : ''}`;
+    return `<div class="feedback show err"><span class="feedback-icon">✘</span><span>Mauvaise réponse — ${ans}</span></div>`;
+  }
+  if (st.state === 'rev') {
+    const ans = section === 'mcq'
+      ? `Bonne réponse : <strong>${['A','B','C','D'][item.ans]}. ${item.opts[item.ans]}</strong>`
+      : `Bonne réponse : <strong>${item.ans ? 'Vrai' : 'Faux'}</strong>${item.explain ? ` — <em>${item.explain}</em>` : ''}`;
+    return `<div class="feedback show info"><span class="feedback-icon">👁</span><span>${ans}</span></div>`;
+  }
+  return '';
+}
+
+function actionBtnsHTML(k) {
+  const st = answered[k] || {};
+  const hasSel   = st.sel !== undefined && st.sel !== null;
+  const isLocked = !!st.state;
+  const isLast   = current === total() - 1;
+  const nextLabel = isLast ? 'Résultats →' : 'Suivant →';
+  return `
+    <div class="card-actions">
+      <button class="btn btn-check"  onclick="checkCurrent()"  ${!hasSel || isLocked ? 'disabled' : ''}>✔ Vérifier</button>
+      <button class="btn btn-reveal" onclick="revealCurrent()" ${isLocked ? 'disabled' : ''}>👁 Voir la réponse</button>
+      ${isLocked ? `<button class="btn btn-next" onclick="go(+1)">${nextLabel}</button>` : ''}
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   DOTS
+══════════════════════════════════════════════════════════ */
+function renderDots() {
+  const strip = document.getElementById('dots');
+  strip.innerHTML = data().map((_, i) => {
+    const k  = `${section}-${i}`;
+    const st = (answered[k]||{}).state;
+    let cls = 'dot';
+    if (i === current)      cls += ' active';
+    else if (st === 'ok')   cls += ' done-ok';
+    else if (st === 'err')  cls += ' done-err';
+    else if (st === 'rev')  cls += ' done-rev';
+    return `<div class="${cls}" onclick="jumpTo(${i})" title="Question ${i+1}"></div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════
+   PROGRESS + SCORE
+══════════════════════════════════════════════════════════ */
+function updateProgress() {
+  const done = data().filter((_, i) => !!(answered[`${section}-${i}`]||{}).state).length;
+  document.getElementById('prog').style.width = (done / total() * 100) + '%';
+}
+
+function updateScoreChip() {
+  let ok = 0, total_answered = 0;
+  data().forEach((_, i) => {
+    const st = (answered[`${section}-${i}`]||{}).state;
+    if (st) { total_answered++; if (st === 'ok') ok++; }
+  });
+  document.getElementById('score-chip').textContent =
+    total_answered === 0 ? '— / —' : `${ok} / ${total_answered}`;
+}
+
+function updateNavBtns() {
+  document.getElementById('nav-prev').disabled = current === 0;
+  document.getElementById('nav-next').disabled = current === total() - 1;
+}
+
+/* ══════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════ */
+function go(dir) {
+  const next = current + dir;
+  if (next < 0) return;
+  if (next >= total()) {
+    showFinish();
+    return;
+  }
+  current = next;
+  renderAll();
+  document.getElementById('card-viewport').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function jumpTo(i) {
+  current = i;
+  document.getElementById('finish-card').classList.remove('show');
+  document.getElementById('card-viewport').style.display = '';
+  renderAll();
+}
+
+/* ══════════════════════════════════════════════════════════
+   SELECTION
+══════════════════════════════════════════════════════════ */
+function selectMCQ(oi) {
+  const k = key(current);
+  if ((answered[k]||{}).state) return;
+  answered[k] = { sel: oi };
+  renderCard();
+  // re-render actions with check enabled
+}
+
+function selectTF(val) {
+  const k = key(current);
+  if ((answered[k]||{}).state) return;
+  answered[k] = { sel: val };
+  renderCard();
+}
+
+/* ══════════════════════════════════════════════════════════
+   CHECK / REVEAL
+══════════════════════════════════════════════════════════ */
+function checkCurrent() {
+  const k    = key(current);
+  const item = data()[current];
+  const st   = answered[k] || {};
+  if (st.state || st.sel === undefined || st.sel === null) return;
+  const ok = section === 'mcq' ? st.sel === item.ans : st.sel === item.ans;
+  answered[k] = { sel: st.sel, state: ok ? 'ok' : 'err' };
+  renderAll();
+  // auto-advance after short delay if correct
+  if (ok && current < total() - 1) {
+    setTimeout(() => go(+1), 900);
+  }
+}
+
+function revealCurrent() {
+  const k  = key(current);
+  const st = answered[k] || {};
+  if (st.state) return;
+  answered[k] = { sel: st.sel, state: 'rev' };
+  renderAll();
+}
+
+/* ══════════════════════════════════════════════════════════
+   FINISH SCREEN
+══════════════════════════════════════════════════════════ */
+function showFinish() {
+  document.getElementById('card-viewport').style.display = 'none';
+  document.getElementById('nav-bar').style.display = 'none';
+
+  let ok = 0;
+  data().forEach((_, i) => {
+    if ((answered[`${section}-${i}`]||{}).state === 'ok') ok++;
+  });
+  const pct = Math.round(ok / total() * 100);
+  document.getElementById('finish-score').textContent = `${ok} / ${total()}`;
+  document.getElementById('finish-sub').textContent   = `${pct}%`;
+
+  let msg = '';
+  if (pct >= 90) msg = '🏆 Excellent ! Vous maîtrisez parfaitement cette section.';
+  else if (pct >= 70) msg = '👍 Très bien ! Quelques détails à revoir.';
+  else if (pct >= 50) msg = '📖 Pas mal ! Relisez les passages clés.';
+  else msg = '📚 Courage ! Relisez la pièce attentivement.';
+  document.getElementById('finish-msg').textContent = msg;
+
+  document.getElementById('finish-card').classList.add('show');
+  document.getElementById('prog').style.width = '100%';
+}
+
+function restartSection() {
+  // clear answers for this section
+  data().forEach((_, i) => delete answered[`${section}-${i}`]);
+  current = 0;
+  document.getElementById('finish-card').classList.remove('show');
+  document.getElementById('card-viewport').style.display = '';
+  document.getElementById('nav-bar').style.display = '';
+  renderAll();
+}
+
+/* ══════════════════════════════════════════════════════════
+   KEYBOARD NAV
+══════════════════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown')  go(+1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')    go(-1);
+  if (e.key === 'Enter') checkCurrent();
+  if (e.key === ' ')     { e.preventDefault(); revealCurrent(); }
+  // number keys 1-4 for MCQ
+  if (section === 'mcq' && ['1','2','3','4'].includes(e.key)) selectMCQ(+e.key - 1);
+  // V/F keys for TF
+  if (section === 'tf' && e.key.toLowerCase() === 'v') selectTF(true);
+  if (section === 'tf' && e.key.toLowerCase() === 'f') selectTF(false);
+});
+
+/* ══════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════ */
+renderAll();
+</script>
+</body>
+</html>
